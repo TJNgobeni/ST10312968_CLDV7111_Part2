@@ -1,0 +1,69 @@
+@model Event
+@{ ViewData["Title"] = Model.EventName; }
+
+<div class="page-header mb-4">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-action="Index">Events</a></li><li class="breadcrumb-item active">@Model.EventName</li></ol></nav>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card card-custom overflow-hidden">
+            <img src="@(Model.ImageUrl ?? "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800")" alt="@Model.EventName" class="venue-detail-img" onerror="this.src='https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800'" />
+            <div class="card-body p-4">
+                <h2 class="h4 fw-bold mb-3">@Model.EventName</h2>
+                <dl class="detail-list">
+                    <dt><i class="fa-solid fa-calendar-day me-2 text-primary"></i>Start Date</dt>
+                    <dd>@Model.StartDate.ToString("dddd, dd MMMM yyyy")</dd>
+                    <dt><i class="fa-solid fa-calendar-check me-2 text-primary"></i>End Date</dt>
+                    <dd>@Model.EndDate.ToString("dddd, dd MMMM yyyy")</dd>
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <dt><i class="fa-solid fa-circle-info me-2 text-primary"></i>Description</dt>
+                        <dd>@Model.Description</dd>
+                    }
+                </dl>
+                <div class="d-flex gap-2 mt-4">
+                    <a asp-action="Edit" asp-route-id="@Model.EventId" class="btn btn-primary flex-fill"><i class="fa-solid fa-pen me-2"></i>Edit</a>
+                    <a asp-action="Delete" asp-route-id="@Model.EventId" class="btn btn-outline-danger flex-fill"><i class="fa-solid fa-trash me-2"></i>Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card card-custom">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h5 class="mb-0"><i class="fa-solid fa-ticket me-2"></i>Venue Bookings for this Event</h5>
+                <span class="badge bg-primary">@Model.Bookings.Count</span>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.Bookings.Any())
+                {
+                    <div class="py-5 text-center text-muted">
+                        <i class="fa-solid fa-inbox fa-2x mb-3 d-block"></i>
+                        <p class="mb-2">No venue bookings for this event yet.</p>
+                        <a asp-controller="Bookings" asp-action="Create" class="btn btn-sm btn-primary">Create Booking</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover table-custom mb-0">
+                            <thead><tr><th>Reference</th><th>Venue</th><th>Dates</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var b in Model.Bookings)
+                                {
+                                    <tr>
+                                        <td><span class="badge-ref">@b.BookingReference</span></td>
+                                        <td>@b.Venue?.VenueName</td>
+                                        <td class="text-muted small">@b.StartDate.ToString("dd MMM yyyy") – @b.EndDate.ToString("dd MMM yyyy")</td>
+                                        <td><a asp-controller="Bookings" asp-action="Details" asp-route-id="@b.BookingId" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-eye"></i></a></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

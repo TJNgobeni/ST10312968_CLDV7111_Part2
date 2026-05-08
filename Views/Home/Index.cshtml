@@ -1,0 +1,138 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var venueCount = (int)ViewData["VenueCount"]!;
+    var eventCount = (int)ViewData["EventCount"]!;
+    var bookingCount = (int)ViewData["BookingCount"]!;
+    var recentBookings = (IEnumerable<Booking>)ViewData["RecentBookings"]!;
+}
+
+<div class="page-header mb-4">
+    <h1 class="page-title"><i class="fa-solid fa-gauge-high me-2"></i>Dashboard</h1>
+    <p class="text-muted">Welcome to EventEase Venue Booking System</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-sm-6 col-xl-4">
+        <div class="stat-card stat-card--venues h-100">
+            <div class="stat-card__icon">
+                <i class="fa-solid fa-building"></i>
+            </div>
+            <div class="stat-card__body">
+                <div class="stat-card__value">@venueCount</div>
+                <div class="stat-card__label">Total Venues</div>
+            </div>
+            <a asp-controller="Venues" asp-action="Index" class="stat-card__link">
+                Manage <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="stat-card stat-card--events h-100">
+            <div class="stat-card__icon">
+                <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            <div class="stat-card__body">
+                <div class="stat-card__value">@eventCount</div>
+                <div class="stat-card__label">Total Events</div>
+            </div>
+            <a asp-controller="Events" asp-action="Index" class="stat-card__link">
+                Manage <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <div class="stat-card stat-card--bookings h-100">
+            <div class="stat-card__icon">
+                <i class="fa-solid fa-ticket"></i>
+            </div>
+            <div class="stat-card__body">
+                <div class="stat-card__value">@bookingCount</div>
+                <div class="stat-card__label">Total Bookings</div>
+            </div>
+            <a asp-controller="Bookings" asp-action="Index" class="stat-card__link">
+                Manage <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <h5 class="section-title">Quick Actions</h5>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-controller="Venues" asp-action="Create" class="quick-action-btn">
+            <i class="fa-solid fa-plus"></i>
+            <span>Add Venue</span>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-controller="Events" asp-action="Create" class="quick-action-btn">
+            <i class="fa-solid fa-calendar-plus"></i>
+            <span>Add Event</span>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-controller="Bookings" asp-action="Create" class="quick-action-btn quick-action-btn--primary">
+            <i class="fa-solid fa-ticket"></i>
+            <span>New Booking</span>
+        </a>
+    </div>
+    <div class="col-6 col-md-3">
+        <a asp-controller="Bookings" asp-action="Index" class="quick-action-btn">
+            <i class="fa-solid fa-list"></i>
+            <span>All Bookings</span>
+        </a>
+    </div>
+</div>
+
+<!-- Recent Bookings -->
+<div class="card card-custom">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0"><i class="fa-solid fa-clock-rotate-left me-2"></i>Recent Bookings</h5>
+        <a asp-controller="Bookings" asp-action="Index" class="btn btn-sm btn-outline-primary">View All</a>
+    </div>
+    <div class="card-body p-0">
+        @if (!recentBookings.Any())
+        {
+            <div class="empty-state py-5">
+                <i class="fa-solid fa-inbox fa-2x text-muted mb-3 d-block text-center"></i>
+                <p class="text-center text-muted">No bookings yet. <a asp-controller="Bookings" asp-action="Create">Create the first one</a>.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-custom mb-0">
+                    <thead>
+                        <tr>
+                            <th>Reference</th>
+                            <th>Venue</th>
+                            <th>Event</th>
+                            <th>Dates</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in recentBookings)
+                        {
+                            <tr>
+                                <td><span class="badge-ref">@b.BookingReference</span></td>
+                                <td>@b.Venue?.VenueName</td>
+                                <td>@b.Event?.EventName</td>
+                                <td class="text-muted small">@b.StartDate.ToString("dd MMM yyyy") – @b.EndDate.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <a asp-controller="Bookings" asp-action="Details" asp-route-id="@b.BookingId" class="btn btn-sm btn-outline-secondary">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

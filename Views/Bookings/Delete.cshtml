@@ -1,0 +1,32 @@
+@model Booking
+@{ ViewData["Title"] = "Delete Booking"; }
+
+<div class="page-header mb-4">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-action="Index">Bookings</a></li><li class="breadcrumb-item active">Delete Booking</li></ol></nav>
+    <h1 class="page-title text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Delete Booking</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card card-custom border-danger">
+            <div class="card-body p-4">
+                <h4 class="fw-bold text-center mb-4">@Model.BookingReference</h4>
+                <dl class="detail-list">
+                    <dt>Venue</dt><dd>@Model.Venue?.VenueName</dd>
+                    <dt>Event</dt><dd>@Model.Event?.EventName</dd>
+                    <dt>Dates</dt><dd>@Model.StartDate.ToString("dd MMM yyyy") – @Model.EndDate.ToString("dd MMM yyyy")</dd>
+                    @if (!string.IsNullOrEmpty(Model.Notes)) { <dt>Notes</dt><dd>@Model.Notes</dd> }
+                </dl>
+                <div class="alert alert-warning mt-3">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                    Are you sure you want to permanently delete this booking? This action cannot be undone.
+                </div>
+                <form asp-action="Delete" class="d-flex gap-3 justify-content-center mt-3">
+                    <input type="hidden" asp-for="BookingId" />
+                    <button type="submit" class="btn btn-danger px-4"><i class="fa-solid fa-trash me-2"></i>Yes, Delete</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

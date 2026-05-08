@@ -1,0 +1,47 @@
+@model Venue
+@{ ViewData["Title"] = "Delete Venue"; }
+
+<div class="page-header mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Venues</a></li>
+            <li class="breadcrumb-item active">Delete Venue</li>
+        </ol>
+    </nav>
+    <h1 class="page-title text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Delete Venue</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card card-custom border-danger">
+            <div class="card-body p-4 text-center">
+                <img src="@(Model.ImageUrl ?? "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=800")" alt="@Model.VenueName" class="rounded mb-3" style="width:100%;max-height:200px;object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=800'" />
+                <h4 class="fw-bold">@Model.VenueName</h4>
+                <p class="text-muted"><i class="fa-solid fa-location-dot me-1"></i>@Model.Location</p>
+                @if (Model.Bookings.Any())
+                {
+                    <div class="alert alert-danger mt-3">
+                        <i class="fa-solid fa-circle-exclamation me-2"></i>
+                        <strong>Cannot delete!</strong> This venue has <strong>@Model.Bookings.Count</strong> existing booking(s). Remove all bookings first.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning mt-3">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                        Are you sure you want to permanently delete this venue?
+                    </div>
+                    <form asp-action="Delete" class="d-flex gap-3 justify-content-center mt-3">
+                        <input type="hidden" asp-for="VenueId" />
+                        <button type="submit" class="btn btn-danger px-4"><i class="fa-solid fa-trash me-2"></i>Yes, Delete</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancel</a>
+                    </form>
+                }
+                @if (Model.Bookings.Any())
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary mt-2">Back to Venues</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,39 @@
+@model Event
+@{ ViewData["Title"] = "Delete Event"; }
+
+<div class="page-header mb-4">
+    <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a asp-action="Index">Events</a></li><li class="breadcrumb-item active">Delete Event</li></ol></nav>
+    <h1 class="page-title text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i>Delete Event</h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card card-custom border-danger">
+            <div class="card-body p-4 text-center">
+                <img src="@(Model.ImageUrl ?? "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800")" alt="@Model.EventName" class="rounded mb-3" style="width:100%;max-height:200px;object-fit:cover;" onerror="this.src='https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800'" />
+                <h4 class="fw-bold">@Model.EventName</h4>
+                <p class="text-muted"><i class="fa-solid fa-calendar me-1"></i>@Model.StartDate.ToString("dd MMM yyyy") – @Model.EndDate.ToString("dd MMM yyyy")</p>
+                @if (Model.Bookings.Any())
+                {
+                    <div class="alert alert-danger mt-3">
+                        <i class="fa-solid fa-circle-exclamation me-2"></i>
+                        <strong>Cannot delete!</strong> This event has <strong>@Model.Bookings.Count</strong> existing booking(s). Remove all bookings first.
+                    </div>
+                    <a asp-action="Index" class="btn btn-outline-secondary mt-2">Back to Events</a>
+                }
+                else
+                {
+                    <div class="alert alert-warning mt-3">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                        Are you sure you want to permanently delete this event?
+                    </div>
+                    <form asp-action="Delete" class="d-flex gap-3 justify-content-center mt-3">
+                        <input type="hidden" asp-for="EventId" />
+                        <button type="submit" class="btn btn-danger px-4"><i class="fa-solid fa-trash me-2"></i>Yes, Delete</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancel</a>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
