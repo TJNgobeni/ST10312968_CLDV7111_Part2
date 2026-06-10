@@ -9,12 +9,12 @@
     <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>New Booking</a>
 </div>
 
-<!-- Filters -->
+<!-- Advanced Filters -->
 <div class="card card-custom mb-4">
     <div class="card-body">
         <form asp-action="Index" method="get">
             <div class="row g-3 align-items-end">
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label class="form-label fw-semibold small">Search Reference</label>
                     <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" class="form-control" placeholder="e.g. BK-2025-..." />
                 </div>
@@ -38,22 +38,44 @@
                         }
                     </select>
                 </div>
-                <div class="col-md-2 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary flex-fill"><i class="fa-solid fa-filter me-1"></i>Filter</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary"><i class="fa-solid fa-xmark"></i></a>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold small">Filter by Event Type</label>
+                    <select name="eventTypeFilter" class="form-select">
+                        <option value="">All Event Types</option>
+                        @foreach (var item in (SelectList)ViewData["EventTypeList"]!)
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold small">Start Date</label>
+                    <input type="date" name="startDate" value="@ViewData["StartDate"]" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold small">End Date</label>
+                    <input type="date" name="endDate" value="@ViewData["EndDate"]" class="form-control" />
+                </div>
+                <div class="col-md-2 d-flex gap-2 align-items-center pb-1">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="availableOnly" name="availableOnly" value="true" @((bool?)ViewData["AvailableOnly"] == true ? "checked" : "") />
+                        <label class="form-check-label small" for="availableOnly">Available venues only</label>
+                    </div>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-primary px-3 w-100"><i class="fa-solid fa-filter me-1"></i>Apply</button>
                 </div>
             </div>
         </form>
     </div>
 </div>
 
-@if (!Model.Any())
+@if (!Model.Any() || ViewData.ModelState.ErrorCount > 0)
 {
     <div class="empty-state text-center py-5">
-        <i class="fa-solid fa-ticket fa-3x text-muted mb-3"></i>
-        <h5 class="text-muted">No bookings found</h5>
-        <p class="text-muted">Create a booking to get started.</p>
-        <a asp-action="Create" class="btn btn-primary mt-2">New Booking</a>
+        <i class="fa-solid fa-filter-circle-xmark fa-3x text-muted mb-3"></i>
+        <h5 class="text-muted">No bookings match the current filters</h5>
+        <p class="text-muted">Try adjusting your search criteria.</p>
     </div>
 }
 else
@@ -67,6 +89,7 @@ else
                             <th>Reference</th>
                             <th>Venue</th>
                             <th>Event</th>
+                            <th>Event Type</th>
                             <th>Start Date</th>
                             <th>End Date</th>
                             <th>Created</th>
@@ -89,6 +112,9 @@ else
                                         <i class="fa-solid fa-calendar text-muted"></i>
                                         @b.Event?.EventName
                                     </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">@b.Event?.EventType?.Name</span>
                                 </td>
                                 <td class="text-muted small">@b.StartDate.ToString("dd MMM yyyy")</td>
                                 <td class="text-muted small">@b.EndDate.ToString("dd MMM yyyy")</td>

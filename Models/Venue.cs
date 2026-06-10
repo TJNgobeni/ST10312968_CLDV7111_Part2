@@ -22,6 +22,9 @@ namespace EventEase.Models
         [StringLength(1000, ErrorMessage = "Description cannot exceed 1000 characters.")]
         public string? Description { get; set; }
 
+        [Display(Name = "Available")]
+        public bool IsAvailable { get; set; } = true;
+
         [Display(Name = "Image URL")]
         public string? ImageUrl { get; set; }
 

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EventEase.Models
 {
@@ -20,6 +21,11 @@ namespace EventEase.Models
         [Display(Name = "End Date")]
         [DataType(DataType.Date)]
         public DateTime EndDate { get; set; }
+
+        [Required(ErrorMessage = "Event type is required.")]
+        [Display(Name = "Event Type")]
+        public int EventTypeId { get; set; }
+        public EventType EventType { get; set; } = null!;
 
         [StringLength(1000, ErrorMessage = "Description cannot exceed 1000 characters.")]
         public string? Description { get; set; }

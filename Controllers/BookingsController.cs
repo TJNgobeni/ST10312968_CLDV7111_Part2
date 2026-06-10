@@ -1,4 +1,4 @@
-﻿using EventEase.Data;
+using EventEase.Data;
 using EventEase.Models;
 using EventEase.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -29,20 +29,48 @@ namespace EventEase.Controllers
             _fileService = fileService;
         }
 
-        public async Task<IActionResult> Index(string? searchString, int? venueFilter, int? eventFilter)
+        public async Task<IActionResult> Index(string? searchString, int? venueFilter, int? eventFilter, int? eventTypeFilter, DateTime? startDate, DateTime? endDate, bool? availableOnly)
         {
-            var bookings = _context.Bookings.Include(b => b.Venue).Include(b => b.Event).AsQueryable();
+            var bookings = _context.Bookings
+                .Include(b => b.Venue)
+                .Include(b => b.Event)
+                .ThenInclude(e => e.EventType)
+                .AsQueryable();
 
             if (!string.IsNullOrEmpty(searchString))
                 bookings = bookings.Where(b => b.BookingReference.Contains(searchString));
+
             if (venueFilter.HasValue)
                 bookings = bookings.Where(b => b.VenueId == venueFilter.Value);
+
             if (eventFilter.HasValue)
                 bookings = bookings.Where(b => b.EventId == eventFilter.Value);
+
+            if (eventTypeFilter.HasValue)
+                bookings = bookings.Where(b => b.Event.EventTypeId == eventTypeFilter.Value);
+
+            if (startDate.HasValue)
+            {
+                var start = startDate.Value.Date;
+                bookings = bookings.Where(b => b.StartDate >= start);
+            }
+
+            if (endDate.HasValue)
+            {
+                var end = endDate.Value.Date.AddDays(1).AddTicks(-1);
+                bookings = bookings.Where(b => b.EndDate <= end);
+            }
+
+            if (availableOnly == true)
+                bookings = bookings.Where(b => b.Venue.IsAvailable != false);
 
             ViewData["CurrentFilter"] = searchString;
             ViewData["VenueList"] = new SelectList(await _context.Venues.ToListAsync(), "VenueId", "VenueName");
             ViewData["EventList"] = new SelectList(await _context.Events.ToListAsync(), "EventId", "EventName");
+            ViewData["EventTypeList"] = new SelectList(await _context.EventTypes.ToListAsync(), "EventTypeId", "Name");
+            ViewData["AvailableOnly"] = availableOnly;
+            ViewData["StartDate"] = startDate?.ToString("yyyy-MM-dd");
+            ViewData["EndDate"] = endDate?.ToString("yyyy-MM-dd");
 
             return View(await bookings.OrderByDescending(b => b.CreatedOn).ToListAsync());
         }
@@ -50,7 +78,7 @@ namespace EventEase.Controllers
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null) return NotFound();
-            var booking = await _context.Bookings.Include(b => b.Venue).Include(b => b.Event).FirstOrDefaultAsync(b => b.BookingId == id);
+            var booking = await _context.Bookings.Include(b => b.Venue).Include(b => b.Event).ThenInclude(e => e.EventType).FirstOrDefaultAsync(b => b.BookingId == id);
             if (booking == null) return NotFound();
             return View(booking);
         }
@@ -74,7 +102,6 @@ namespace EventEase.Controllers
 
             if (ModelState.IsValid)
             {
-                // Check for double booking
                 bool conflict = await _context.Bookings.AnyAsync(b =>
                     b.VenueId == booking.VenueId &&
                     b.StartDate < booking.EndDate &&
@@ -94,6 +121,7 @@ namespace EventEase.Controllers
                     await _context.SaveChangesAsync();
 
                     // ─── 1. STORE IN AZURE TABLE STORAGE ───────────────────────
+                    var eventName = _context.Events.Include(e => e.EventType).FirstOrDefault(e => e.EventId == booking.EventId)?.EventName ?? "Unknown";
                     var log = new BookingLog
                     {
                         CustomerName = booking.BookingReference,
@@ -236,7 +264,8 @@ namespace EventEase.Controllers
         private async Task PopulateDropdowns()
         {
             ViewData["VenueId"] = new SelectList(await _context.Venues.ToListAsync(), "VenueId", "VenueName");
-            ViewData["EventId"] = new SelectList(await _context.Events.ToListAsync(), "EventId", "EventName");
+            ViewData["EventId"] = new SelectList(await _context.Events.Include(e => e.EventType).ToListAsync(), "EventId", "EventName");
+            ViewData["EventTypeId"] = new SelectList(await _context.EventTypes.ToListAsync(), "EventTypeId", "Name");
         }
 
         private string GenerateBookingReference()
